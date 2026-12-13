@@ -50,6 +50,8 @@ export default function Clinician() {
   }
 
   const tone = result ? TONE[result.label] || TONE.moderate : null
+  const contributions = result?.contributions || []
+  const maxEffect = Math.max(0.01, ...contributions.map((c) => Math.abs(c.effect)))
 
   return (
     <div>
@@ -97,11 +99,42 @@ export default function Clinician() {
             {!result && <p className="py-10 text-center text-sm text-slate-500">Enter values and press Estimate risk.</p>}
             {result && (
               <div>
+                {result.uncertain && (
+                  <div className="mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-900">
+                    The model is not confident about this case. Refer to a clinician for assessment.
+                  </div>
+                )}
                 <div className={`text-3xl font-semibold ${tone.text}`}>{Math.round(result.risk * 100)}%</div>
                 <div className={`text-sm font-medium ${tone.text}`}>{tone.name}</div>
                 <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-200">
                   <div className={`h-full ${tone.bar}`} style={{ width: `${Math.round(result.risk * 100)}%` }} />
                 </div>
+
+                {contributions.length > 0 && (
+                  <div className="mt-5">
+                    <div className="text-sm font-semibold text-slate-700">What pushed this estimate</div>
+                    {contributions.map((c) => (
+                      <div key={c.key} className="mt-2 text-xs">
+                        <div className="flex justify-between">
+                          <span>{c.label}</span>
+                          <span className={c.effect >= 0 ? 'text-red-700' : 'text-teal-700'}>
+                            {c.effect >= 0 ? 'raises' : 'lowers'} the estimate
+                          </span>
+                        </div>
+                        <div className="mt-1 flex h-2 w-full">
+                          <div className="flex w-1/2 justify-end">
+                            <div className="h-2 rounded-l bg-teal-600" style={{ width: c.effect < 0 ? `${(Math.abs(c.effect) / maxEffect) * 100}%` : '0%' }} />
+                          </div>
+                          <div className="w-px bg-slate-300" />
+                          <div className="flex w-1/2">
+                            <div className="h-2 rounded-r bg-red-500" style={{ width: c.effect > 0 ? `${(c.effect / maxEffect) * 100}%` : '0%' }} />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 <div className="mt-4 rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
                   {result.note} This estimate comes from a model trained on synthetic data. A qualified healthcare professional must review it, and it must not be used to make or change a clinical decision.
                 </div>

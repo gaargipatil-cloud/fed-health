@@ -42,3 +42,7 @@ export const getSecurityReport = (disease) =>
 
 export const getEfficiencyReport = (disease) =>
   USE_MOCK ? mock.getEfficiencyReport(disease) : http(`/api/reports/efficiency?disease=${disease}`) 
+export const getAttackLab = (disease, epsilon) =>
+  USE_MOCK ? mock.getAttackLab(disease, epsilon) : http(`/api/reports/attack?disease=${disease}${epsilon ? `&epsilon=${epsilon}` : ''}`)
+
+export const getSecureAggDemo = () => (USE_MOCK ? mock.getSecureAggDemo() : http('/api/reports/secure-aggregation'))
