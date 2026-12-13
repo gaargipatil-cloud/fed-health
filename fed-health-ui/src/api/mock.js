@@ -173,3 +173,62 @@ export async function predict(disease, features) {
   const label = risk < 0.33 ? 'low' : risk < 0.66 ? 'moderate' : 'high'
   return { risk, label, note: 'Simulated decision support only. Not a diagnosis.' }
 }
+// ---------- Report data (simulated) ----------
+export async function getResults() {
+  await wait(200)
+  return DISEASES.map((d) => {
+    const cfg = DEFAULT_CONFIG(d.id)
+    const full = buildRun(cfg)
+    const last = full.history[full.history.length - 1]
+    return {
+      disease: d.id,
+      name: d.name,
+      local: full.baselines.local_avg,
+      federated: last.global_accuracy,
+      centralised: full.baselines.centralised,
+      history: full.history.map((h) => ({ round: h.round, accuracy: h.global_accuracy, loss: h.loss })),
+    }
+  })
+}
+
+export async function getPrivacyReport(disease) {
+  await wait(200)
+  const b = BASE[disease]
+  const points = [0.5, 1, 2, 4, 8].map((e) => ({
+    epsilon: e,
+    accuracy: +clamp(b.fed - 0.08 / (1 + e), 0.5, 0.97).toFixed(3),
+    attack_auc: +(0.5 + 0.12 / (1 + e)).toFixed(3),
+  }))
+  return { disease, no_privacy: { accuracy: b.fed, attack_auc: 0.78 }, points }
+}
+
+export async function getSecurityReport(disease) {
+  await wait(200)
+  const b = BASE[disease]
+  const rows = []
+  for (const attackers of [0, 1, 2]) {
+    for (const aggregator of ['fedavg', 'median', 'trimmed_mean']) {
+      const hurt = attackers > 0 && aggregator === 'fedavg'
+      rows.push({
+        attackers,
+        aggregator,
+        accuracy: +clamp(b.fed - (hurt ? 0.04 * attackers : 0.005 * attackers), 0.4, 0.97).toFixed(3),
+        detected: attackers > 0 && aggregator !== 'fedavg' ? attackers : 0,
+      })
+    }
+  }
+  const dropouts = [0, 1, 2, 3].map((k) => ({ offline: k, accuracy: +(b.fed - 0.015 * k).toFixed(3) }))
+  return { disease, rows, dropouts }
+}
+
+export async function getEfficiencyReport(disease) {
+  await wait(200)
+  const b = BASE[disease]
+  const rows = [3, 4, 5, 6, 8, 10, 15, 20].map((n) => ({
+    hospitals: n,
+    bytes_per_round: Math.round(n * 51200 * 1.25),
+    seconds_per_round: +(0.8 + n * 0.15 * 1.3).toFixed(2),
+    accuracy: +(b.local + (b.fed - b.local) * (1 - Math.exp(-n / 4))).toFixed(3),
+  }))
+  return { disease, rows, overhead: { plain_bytes: 6 * 51200, secure_bytes: Math.round(6 * 51200 * 1.25) } }
+}

@@ -32,3 +32,13 @@ export const predict = (disease, features) =>
   USE_MOCK
     ? mock.predict(disease, features)
     : http('/api/predict', { method: 'POST', body: JSON.stringify({ disease, features }) })
+   export const getResults = () => (USE_MOCK ? mock.getResults() : http('/api/reports/results'))
+
+export const getPrivacyReport = (disease) =>
+  USE_MOCK ? mock.getPrivacyReport(disease) : http(`/api/reports/privacy?disease=${disease}`)
+
+export const getSecurityReport = (disease) =>
+  USE_MOCK ? mock.getSecurityReport(disease) : http(`/api/reports/security?disease=${disease}`)
+
+export const getEfficiencyReport = (disease) =>
+  USE_MOCK ? mock.getEfficiencyReport(disease) : http(`/api/reports/efficiency?disease=${disease}`) 
