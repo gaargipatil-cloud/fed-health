@@ -1,0 +1,62 @@
+import { NavLink, Outlet } from 'react-router-dom'
+import {
+  LayoutDashboard, SlidersHorizontal, TrendingUp, ShieldCheck,
+  ShieldAlert, Gauge, Stethoscope, Info,
+} from 'lucide-react'
+import { USE_MOCK } from '../api/client'
+
+const NAV = [
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/training', label: 'Training', icon: SlidersHorizontal },
+  { to: '/results', label: 'Results', icon: TrendingUp },
+  { to: '/privacy', label: 'Privacy', icon: ShieldCheck },
+  { to: '/security', label: 'Security', icon: ShieldAlert },
+  { to: '/efficiency', label: 'Efficiency', icon: Gauge },
+  { to: '/clinician', label: 'Clinician view', icon: Stethoscope },
+  { to: '/limits', label: 'Assumptions & limits', icon: Info },
+]
+
+export default function Layout() {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <div className="bg-amber-50 px-4 py-2 text-center text-xs text-amber-900">
+        Research prototype using synthetic data. It supports qualified healthcare professionals and does not replace them or diagnose anyone.
+      </div>
+      <div className="flex flex-1">
+        <aside className="w-56 shrink-0 border-r border-slate-200 bg-white p-4">
+          <div className="mb-6">
+            <div className="text-lg font-semibold text-teal-800">Federated Health</div>
+            <div className="text-xs text-slate-500">Privacy-preserving collaboration</div>
+          </div>
+          <nav className="flex flex-col gap-1">
+            {NAV.map(({ to, label, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === '/'}
+                className={({ isActive }) =>
+                  `flex items-center gap-2 rounded-lg px-3 py-2 text-sm ${
+                    isActive ? 'bg-teal-50 font-medium text-teal-800' : 'text-slate-600 hover:bg-slate-100'
+                  }`
+                }
+              >
+                <Icon size={16} />
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+          <div
+            className={`mt-6 rounded-lg px-3 py-2 text-xs ${
+              USE_MOCK ? 'bg-amber-100 text-amber-900' : 'bg-teal-100 text-teal-900'
+            }`}
+          >
+            {USE_MOCK ? 'Demo data (simulated, not real results)' : 'Connected to live backend'}
+          </div>
+        </aside>
+        <main className="flex-1 p-6">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  )
+}

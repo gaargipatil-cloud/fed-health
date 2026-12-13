@@ -1,0 +1,175 @@
+// Simulated data so the frontend works before the backend is ready.
+// These numbers are NOT real results. The interface shows a "Demo data" badge while this is used.
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x))
+
+// Small deterministic random generator, so the demo looks the same every time
+function rand(seed) {
+  let s = seed % 2147483647
+  if (s <= 0) s += 2147483646
+  return () => {
+    s = (s * 16807) % 2147483647
+    return (s - 1) / 2147483646
+  }
+}
+const hash = (str) => [...str].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 2147483647, 7)
+
+export const DISEASES = [
+  {
+    id: 'diabetes', name: 'Diabetes',
+    features: [
+      { key: 'glucose', label: 'Glucose', unit: 'mg/dL', min: 60, max: 300, default: 110 },
+      { key: 'bmi', label: 'BMI', unit: 'kg/m²', min: 15, max: 50, default: 27 },
+      { key: 'age', label: 'Age', unit: 'years', min: 18, max: 90, default: 45 },
+      { key: 'blood_pressure', label: 'Diastolic blood pressure', unit: 'mmHg', min: 40, max: 130, default: 80 },
+    ],
+  },
+  {
+    id: 'heart_attack', name: 'Heart attack',
+    features: [
+      { key: 'age', label: 'Age', unit: 'years', min: 18, max: 90, default: 55 },
+      { key: 'cholesterol', label: 'Cholesterol', unit: 'mg/dL', min: 100, max: 400, default: 200 },
+      { key: 'resting_bp', label: 'Resting blood pressure', unit: 'mmHg', min: 80, max: 200, default: 120 },
+      { key: 'max_heart_rate', label: 'Maximum heart rate', unit: 'bpm', min: 70, max: 210, default: 150 },
+    ],
+  },
+  {
+    id: 'cancer', name: 'Cancer',
+    features: [
+      { key: 'tumour_radius', label: 'Tumour radius', unit: 'mm', min: 5, max: 30, default: 14 },
+      { key: 'tumour_texture', label: 'Tumour texture', unit: '', min: 9, max: 40, default: 19 },
+      { key: 'tumour_smoothness', label: 'Tumour smoothness', unit: '', min: 0.05, max: 0.17, step: 0.01, default: 0.1 },
+    ],
+  },
+  {
+    id: 'asthma', name: 'Asthma',
+    features: [
+      { key: 'age', label: 'Age', unit: 'years', min: 5, max: 90, default: 30 },
+      { key: 'peak_flow', label: 'Peak flow', unit: 'L/min', min: 80, max: 700, default: 400 },
+      { key: 'allergy_score', label: 'Allergy score', unit: '0 to 10', min: 0, max: 10, default: 3 },
+      { key: 'smoker', label: 'Smoker (0 = no, 1 = yes)', unit: '', min: 0, max: 1, default: 0 },
+    ],
+  },
+]
+
+// Typical accuracy levels per disease for the simulation
+const BASE = {
+  diabetes: { local: 0.68, fed: 0.81, central: 0.83 },
+  heart_attack: { local: 0.66, fed: 0.8, central: 0.82 },
+  cancer: { local: 0.74, fed: 0.9, central: 0.92 },
+  asthma: { local: 0.63, fed: 0.77, central: 0.79 },
+}
+const NAMES = ['Hospital A', 'Hospital B', 'Hospital C', 'Hospital D', 'Hospital E', 'Hospital F']
+
+function buildHospitals(disease) {
+  const r = rand(hash(disease))
+  return NAMES.map((name, i) => ({
+    id: `h${i + 1}`,
+    name,
+    patients: Math.round(200 + r() * 400),
+    local_accuracy: +(BASE[disease].local - 0.05 + r() * 0.1).toFixed(3),
+    status: 'active',
+  }))
+}
+
+function privacyAt(cfg, round) {
+  const { dp, rounds } = cfg
+  return {
+    epsilon_spent: dp.enabled ? +((dp.epsilon * round) / rounds).toFixed(2) : null,
+    attack_auc: dp.enabled ? +(0.5 + 0.12 / (1 + dp.epsilon)).toFixed(3) : 0.78,
+  }
+}
+
+function buildRun(cfg) {
+  const { disease, rounds, hospitals, dp, secure_agg, malicious, aggregator } = cfg
+  const b = BASE[disease]
+  const rnd = rand(hash([disease, rounds, hospitals, dp.enabled ? dp.epsilon : 'nodp', malicious.count, aggregator].join('|')))
+  const defended = aggregator !== 'fedavg'
+
+  let target = b.fed
+  if (dp.enabled) target -= 0.08 / (1 + dp.epsilon)
+  if (malicious.count > 0 && !defended) target -= 0.04 * malicious.count
+  target = clamp(target, 0.5, 0.97)
+
+  const start = b.local - 0.03
+  const badIds = Array.from({ length: malicious.count }, (_, i) => `h${hospitals - i}`)
+  const history = []
+  for (let k = 1; k <= rounds; k++) {
+    const acc = start + (target - start) * (1 - Math.exp(-k / Math.max(2, rounds / 4))) + (rnd() - 0.5) * 0.016
+    history.push({
+      round: k,
+      global_accuracy: +clamp(acc, 0.4, 0.99).toFixed(3),
+      loss: +(0.9 * Math.exp(-k / (rounds / 3)) + 0.25 + rnd() * 0.02).toFixed(3),
+      bytes_sent: Math.round(hospitals * 51200 * (secure_agg ? 1.25 : 1)),
+      seconds: +(0.8 + hospitals * 0.15 * (dp.enabled ? 1.1 : 1) * (secure_agg ? 1.3 : 1)).toFixed(2),
+      flagged_clients: defended && k >= 3 ? badIds : [],
+      dropped_clients: [],
+    })
+  }
+  return { history, baselines: { local_avg: b.local, centralised: b.central } }
+}
+
+const DEFAULT_CONFIG = (disease) => ({
+  disease, rounds: 20, hospitals: 6,
+  dp: { enabled: true, epsilon: 2.0 }, secure_agg: true,
+  malicious: { count: 0, attack: 'label_flip' }, aggregator: 'fedavg',
+})
+
+const runs = {}
+let counter = 0
+
+export async function getDiseases() {
+  await wait(150)
+  return DISEASES
+}
+
+export async function getHospitals(disease) {
+  await wait(150)
+  return buildHospitals(disease)
+}
+
+export async function getLatestRun(disease) {
+  await wait(200)
+  const cfg = DEFAULT_CONFIG(disease)
+  const full = buildRun(cfg)
+  return {
+    status: 'completed', round: cfg.rounds, total_rounds: cfg.rounds,
+    history: full.history, baselines: full.baselines, privacy: privacyAt(cfg, cfg.rounds),
+  }
+}
+
+export async function startTraining(cfg) {
+  await wait(200)
+  const id = `r${++counter}`
+  runs[id] = { cfg, full: buildRun(cfg), startedAt: Date.now() }
+  return { run_id: id }
+}
+
+export async function getTraining(id) {
+  const run = runs[id]
+  if (!run) throw new Error('Run not found')
+  const { rounds } = run.cfg
+  const round = Math.min(rounds, Math.floor((Date.now() - run.startedAt) / 700))
+  return {
+    status: round >= rounds ? 'completed' : 'running',
+    round, total_rounds: rounds,
+    history: run.full.history.slice(0, round),
+    baselines: run.full.baselines,
+    privacy: privacyAt(run.cfg, round),
+  }
+}
+
+export async function predict(disease, features) {
+  await wait(250)
+  const d = DISEASES.find((x) => x.id === disease)
+  let z = 0
+  d.features.forEach((f) => {
+    const norm = (Number(features[f.key] ?? f.default) - f.min) / (f.max - f.min)
+    const w = 0.5 + ((hash(disease + f.key) % 100) / 100) * 1.5
+    z += w * (norm - 0.5) * 2
+  })
+  const risk = +(1 / (1 + Math.exp(-z))).toFixed(2)
+  const label = risk < 0.33 ? 'low' : risk < 0.66 ? 'moderate' : 'high'
+  return { risk, label, note: 'Simulated decision support only. Not a diagnosis.' }
+}
