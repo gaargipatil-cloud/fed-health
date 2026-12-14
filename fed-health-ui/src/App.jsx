@@ -1,4 +1,5 @@
-import { Routes, Route } from 'react-router-dom'
+import Locality from './pages/Locality'
+import {Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout'
 import Dashboard from './pages/Dashboard'
 import Hospitals from './pages/Hospitals'
@@ -17,6 +18,7 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
+              <Route path="locality" element={<Locality />} />
         <Route index element={<Dashboard />} />
         <Route path="hospitals" element={<Hospitals />} />
         <Route path="training" element={<Training />} />

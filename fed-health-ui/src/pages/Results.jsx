@@ -1,3 +1,4 @@
+import SourceBadge from '../components/SourceBadge'
 import { useEffect, useState } from 'react'
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 import { getResults } from '../api/client'
@@ -18,7 +19,7 @@ export default function Results() {
       .catch((e) => { setError(e.message); setLoading(false) })
   }, [])
 
-  const tabs = rows.map((r) => ({ id: r.disease, name: r.name }))
+  const tabs = rows.map((r) => ({ id: r.disease, name: r.name, source: r.source }))
   const current = rows.find((r) => r.disease === selected) || rows[0]
   const barData = rows.map((r) => ({
     name: r.name,
@@ -72,7 +73,7 @@ export default function Results() {
                 <tbody>
                   {rows.map((r) => (
                     <tr key={r.disease} className="border-b last:border-0">
-                      <td className="py-2 font-medium">{r.name}</td>
+                      <td className="py-2 font-medium">{r.name}<SourceBadge source={r.source} /></td>
                       <td>{pct(r.local)}%</td>
                       <td>{pct(r.federated)}%</td>
                       <td className="font-medium text-teal-700">+{(pct(r.federated) - pct(r.local)).toFixed(1)} pts</td>
@@ -87,6 +88,41 @@ export default function Results() {
             </Panel>
           </div>
 
+                    {rows.some((r) => r.metrics) && (
+            <div className="mt-4">
+              <Panel
+                title="Clinical metrics (held-out test data)"
+                info="Sensitivity: the share of people who have the condition that the model finds. Specificity: the share of healthy people it correctly clears. F1 balances precision and recall. AUC measures how well the model ranks risky cases above healthy ones."
+              >
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b text-left text-xs uppercase text-slate-500">
+                        <th className="py-2">Disease</th><th>Model</th><th>Accuracy</th><th>Sensitivity</th><th>Specificity</th><th>F1</th><th>AUC</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.filter((r) => r.metrics).flatMap((r) =>
+                        [['Local only', r.metrics.local], ['Federated', r.metrics.federated]].map(([name, m]) => (
+                          <tr key={r.disease + name} className="border-b last:border-0">
+                            <td className="py-2 font-medium">
+                              {name === 'Local only' && <>{r.name}<SourceBadge source={r.source} /></>}
+                            </td>
+                            <td>{name}</td>
+                            <td>{pct(m.accuracy)}%</td>
+                            <td>{pct(m.sensitivity)}%</td>
+                            <td>{pct(m.specificity)}%</td>
+                            <td>{pct(m.f1)}%</td>
+                            <td>{pct(m.auc)}%</td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </Panel>
+            </div>
+          )}
           <h2 className="mt-6 text-sm font-semibold text-slate-700">Convergence</h2>
           <DiseaseTabs diseases={tabs} value={current.disease} onChange={setSelected} />
           <div className="mt-3 grid gap-4 lg:grid-cols-2">

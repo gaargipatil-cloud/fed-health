@@ -195,6 +195,16 @@ export async function predict(disease, features) {
 }
 
 // ---------- Report data (simulated) ----------
+function metricsFor(acc) {
+  return {
+    accuracy: +acc.toFixed(3),
+    sensitivity: +clamp(acc + 0.03, 0, 0.99).toFixed(3),
+    specificity: +clamp(acc - 0.03, 0, 0.99).toFixed(3),
+    f1: +clamp(acc - 0.01, 0, 0.99).toFixed(3),
+    auc: +clamp(acc + 0.07, 0, 0.99).toFixed(3),
+  }
+}
+
 export async function getResults() {
   await wait(200)
   return DISEASES.map((d) => {
@@ -207,6 +217,7 @@ export async function getResults() {
       local: full.baselines.local_avg,
       federated: last.global_accuracy,
       centralised: full.baselines.centralised,
+      metrics: { local: metricsFor(full.baselines.local_avg), federated: metricsFor(last.global_accuracy) },
       history: full.history.map((h) => ({ round: h.round, accuracy: h.global_accuracy, loss: h.loss })),
     }
   })
@@ -295,5 +306,29 @@ export async function getSecureAggDemo() {
   )
   return {
     hospitals: updates.map((u, i) => ({ id: `h${i + 1}`, name: `Hospital ${String.fromCharCode(65 + i)}`, update: u, masked: masked[i] })),
+  }
+}
+// ---------- Data locality (simulated) ----------
+export async function getLocality(disease, hospitalId) {
+  await wait(150)
+  const d = DISEASES.find((x) => x.id === disease)
+  const r = rand(hash(disease + hospitalId))
+  const hospital = buildHospitals(disease).find((h) => h.id === hospitalId)
+  const rows = Array.from({ length: 5 }, (_, i) => ({
+    id: `SYN-${hospitalId.toUpperCase()}-${String(i + 1).padStart(4, '0')}`,
+    values: Object.fromEntries(
+      d.features.map((f) => [f.key, +(f.min + r() * (f.max - f.min)).toFixed(f.step ? 2 : 0)])
+    ),
+    label: r() > 0.55 ? 1 : 0,
+  }))
+  const vector = Array.from({ length: 6 }, () => +((r() - 0.5) * 0.08).toFixed(4))
+  const norm = +Math.sqrt(vector.reduce((s, v) => s + v * v, 0)).toFixed(4)
+  return {
+    disease,
+    hospital: hospitalId,
+    features: d.features.map((f) => ({ key: f.key, label: f.label })),
+    rows,
+    patients_total: hospital ? hospital.patients : 0,
+    update: { vector, norm },
   }
 }

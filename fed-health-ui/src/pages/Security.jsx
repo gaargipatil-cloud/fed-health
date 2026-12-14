@@ -4,6 +4,7 @@ import { getSecurityReport } from '../api/client'
 import useDiseases from '../hooks/useDiseases'
 import DiseaseTabs from '../components/DiseaseTabs'
 import Panel from '../components/Panel'
+import SourceBadge from '../components/SourceBadge'
 
 const pct = (x) => Math.round(x * 1000) / 10
 const AGG = { fedavg: 'FedAvg', median: 'Coordinate median', trimmed_mean: 'Trimmed mean' }
@@ -36,7 +37,7 @@ export default function Security() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Security and robustness</h1>
+      <h1 className="text-2xl font-semibold">Security and robustness <SourceBadge source={report?._source} /></h1>
       <p className="mt-1 text-sm text-slate-600">
         The server treats every hospital's update as untrusted. This page shows what happens when some hospitals send harmful updates or go offline.
       </p>

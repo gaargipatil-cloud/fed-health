@@ -1,3 +1,4 @@
+import EventLog from '../components/EventLog'
 import { useEffect, useRef, useState } from 'react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ReferenceLine } from 'recharts'
 import { getDiseases, startTraining, getTraining } from '../api/client'
@@ -187,7 +188,7 @@ export default function Training() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Training control</h1>
+      <h1 className="text-2xl font-semibold">Training control {run && <SourceBadge source={run._source} />}</h1>
       <p className="mt-1 text-sm text-slate-600">
         Pick a scenario or set the controls yourself, then run a simulated federated training. When it finishes, the run is saved so you can compare it with others.
       </p>
@@ -346,6 +347,7 @@ export default function Training() {
                   </button>
                 </div>
               </Panel>
+                            <EventLog history={run.history.slice(0, viewRound)} hospitals={runCfg.hospitals} />
             </>
           )}
         </section>

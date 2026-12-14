@@ -10,6 +10,15 @@ export default function DiseaseTabs({ diseases, value, onChange }) {
           }`}
         >
           {d.name}
+          {d.source && (
+            <span
+              className={`ml-2 text-[10px] font-semibold uppercase ${
+                value === d.id ? 'text-teal-100' : d.source === 'live' ? 'text-teal-700' : 'text-amber-700'
+              }`}
+            >
+              {d.source === 'live' ? 'live' : 'sim'}
+            </span>
+          )}
         </button>
       ))}
     </div>

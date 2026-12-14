@@ -1,3 +1,4 @@
+import DiseaseTabs from '../components/DiseaseTabs'
 import { useEffect, useState } from 'react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 import { getDiseases, getHospitals, getLatestRun } from '../api/client'
@@ -49,24 +50,12 @@ export default function Dashboard() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Network overview</h1>
+      <h1 className="text-2xl font-semibold">Network overview <SourceBadge source={run?._source} /></h1>
       <p className="mt-1 text-sm text-slate-600">
         Simulated hospitals train on their own data and share only model updates, never patient records.
       </p>
 
-      <div className="mt-4 flex flex-wrap gap-2">
-        {diseases.map((d) => (
-          <button
-            key={d.id}
-            onClick={() => setDisease(d.id)}
-            className={`rounded-full border px-4 py-1.5 text-sm ${
-              disease === d.id ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-            }`}
-          >
-            {d.name}
-          </button>
-        ))}
-      </div>
+      <DiseaseTabs diseases={diseases} value={disease} onChange={setDisease} />
 
       {error && (
         <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">

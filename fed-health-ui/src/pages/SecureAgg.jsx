@@ -31,7 +31,7 @@ export default function SecureAgg() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">What the server sees</h1>
+      <h1 className="text-2xl font-semibold">What the server sees <SourceBadge source={data?._source} /></h1>
       <p className="mt-1 text-sm text-slate-600">
         Each hospital sends its model update to the server. Without protection the server can read every hospital's update. With secure aggregation it only ever learns the total.
       </p>

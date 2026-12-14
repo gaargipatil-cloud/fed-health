@@ -4,6 +4,7 @@ import { getHospitals } from '../api/client'
 import useDiseases from '../hooks/useDiseases'
 import DiseaseTabs from '../components/DiseaseTabs'
 import Panel from '../components/Panel'
+import SourceBadge from '../components/SourceBadge'
 
 const pct = (x) => Math.round(x * 1000) / 10
 
@@ -33,7 +34,7 @@ export default function Hospitals() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Who benefits from collaborating?</h1>
+      <h1 className="text-2xl font-semibold">Who benefits from collaborating? <SourceBadge source={rows?._source} /> </h1>
       <p className="mt-1 text-sm text-slate-600">
         Each hospital's accuracy when it trains alone, and after joining the federated model. No patient records are exchanged.
       </p>

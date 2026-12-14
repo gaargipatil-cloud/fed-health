@@ -1,10 +1,11 @@
+import StatusStrip from './StatusStrip'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import {
   LayoutDashboard, Building2, SlidersHorizontal, TrendingUp, ShieldCheck, Crosshair,
   Lock, ShieldAlert, Gauge, GitCompare, Stethoscope, Info, Play,
 } from 'lucide-react'
-import { USE_MOCK } from '../api/client'
+import { MODE } from '../api/client'
 import GuidedTour from './GuidedTour'
 
 const NAV = [
@@ -61,6 +62,7 @@ export default function Layout() {
           <div className={`mt-6 rounded-lg px-3 py-2 text-xs ${USE_MOCK ? 'bg-amber-100 text-amber-900' : 'bg-teal-100 text-teal-900'}`}>
             {USE_MOCK ? 'Demo data (simulated, not real results)' : 'Connected to live backend'}
           </div>
+          <StatusStrip />
         </aside>
         <main className="flex-1 p-6">
           <ErrorBoundary>

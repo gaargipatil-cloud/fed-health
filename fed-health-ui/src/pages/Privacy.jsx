@@ -35,7 +35,7 @@ export default function Privacy() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Privacy risk</h1>
+      <h1 className="text-2xl font-semibold">Privacy risk <SourceBadge source={report?._source} /></h1>
       <p className="mt-1 text-sm text-slate-600">
         Stronger privacy protection adds noise to what hospitals share. This page shows what that costs in accuracy and how much it reduces what an attacker can learn.
       </p>

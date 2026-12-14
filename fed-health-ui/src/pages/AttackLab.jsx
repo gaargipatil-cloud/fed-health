@@ -46,7 +46,7 @@ export default function AttackLab() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Attack lab</h1>
+      <h1 className="text-2xl font-semibold">Attack lab <SourceBadge source={data?._source} /></h1>
       <p className="mt-1 text-sm text-slate-600">
         An attacker looks at the model and tries to guess whether a particular person's record was used to train it (a membership inference attack). If the model leaks, the attacker succeeds. This page measures how well.
       </p>

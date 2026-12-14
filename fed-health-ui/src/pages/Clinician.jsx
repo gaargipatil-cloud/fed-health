@@ -55,7 +55,7 @@ export default function Clinician() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Clinician view</h1>
+      <h1 className="text-2xl font-semibold">Clinician view {result && <SourceBadge source={result._source} />}</h1>
       <p className="mt-1 text-sm text-slate-600">
         Enter an example patient's values to see an estimate from the shared model. It is decision support for a qualified professional and not a diagnosis.
       </p>

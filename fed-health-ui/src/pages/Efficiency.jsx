@@ -41,7 +41,7 @@ export default function Efficiency() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Communication and scalability</h1>
+      <h1 className="text-2xl font-semibold">Communication and scalability <SourceBadge source={report?._source} /></h1>
       <p className="mt-1 text-sm text-slate-600">
         How much data is exchanged, how long a round takes, and what happens as more hospitals join.
       </p>
