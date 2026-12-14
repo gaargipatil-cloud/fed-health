@@ -176,11 +176,12 @@ export default function Training() {
       }))
     : []
 
-  const epsilonShown = !runCfg?.dpEnabled
-    ? 'Not applied'
-    : replaying
+    let epsilonShown = 'Not applied'
+  if (run && runCfg?.dpEnabled) {
+    epsilonShown = replaying
       ? `ε ${((runCfg.epsilon * viewRound) / run.total_rounds).toFixed(2)}`
       : `ε ${run.privacy.epsilon_spent}`
+  }
   const flaggedNow = point?.flagged_clients?.length || 0
   const droppedNow = point?.dropped_clients?.length || 0
 
@@ -276,7 +277,11 @@ export default function Training() {
               No run yet. Choose a scenario or settings, then press Start training.
             </div>
           )}
-
+          {run && !point && !error && (
+            <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
+              Starting the run... the first round will appear in a moment.
+            </div>
+          )}
           {run && point && (
             <>
               <div>

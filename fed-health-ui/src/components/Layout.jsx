@@ -63,7 +63,9 @@ export default function Layout() {
           </div>
         </aside>
         <main className="flex-1 p-6">
-          <Outlet />
+          <ErrorBoundary>
+  <Outlet />
+</ErrorBoundary>
         </main>
       </div>
       <GuidedTour open={tour} onClose={() => setTour(false)} />
