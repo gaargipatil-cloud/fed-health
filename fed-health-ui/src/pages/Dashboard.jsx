@@ -5,6 +5,7 @@ import StatCard from '../components/StatCard'
 import Network from '../components/Network'
 import DiseaseTabs from '../components/DiseaseTabs'
 import SourceBadge from '../components/SourceBadge'
+import Hero from '../components/Hero'
 
 const pct = (x) => Math.round(x * 1000) / 10
 
@@ -40,6 +41,9 @@ export default function Dashboard() {
   }, [disease])
 
   const last = run && run.history.length ? run.history[run.history.length - 1] : null
+  const gain = last ? +(pct(last.global_accuracy) - pct(run.baselines.local_avg)).toFixed(1) : 0
+  const diseaseName = diseases.find((d) => d.id === disease)?.name || 'patient'
+
   const chartData = run
     ? run.history.map((h) => ({
         round: h.round,
@@ -51,9 +55,14 @@ export default function Dashboard() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">
-        Network overview <SourceBadge source={run?._source} />
-      </h1>
+      {!loading && !error && run && last && (
+        <Hero hospitals={hospitals.length} gain={gain} diseaseName={diseaseName} />
+      )}
+
+      <div className="mt-4 flex items-center">
+        <h2 className="text-lg font-semibold">Network overview</h2>
+        <SourceBadge source={run?._source} />
+      </div>
       <p className="mt-1 text-sm text-slate-600">
         Simulated hospitals train on their own data and share only model updates, never patient records.
       </p>
@@ -80,16 +89,16 @@ export default function Dashboard() {
             />
             <StatCard
               label="Gain over local-only"
-              value={`${pct(last.global_accuracy) >= pct(run.baselines.local_avg) ? '+' : ''}${(pct(last.global_accuracy) - pct(run.baselines.local_avg)).toFixed(1)} pts`}
+              value={`${gain >= 0 ? '+' : ''}${gain.toFixed(1)} pts`}
               hint={`Local average ${pct(run.baselines.local_avg)}%`}
-              tone={last.global_accuracy >= run.baselines.local_avg ? 'good' : 'warn'}
+              tone={gain >= 0 ? 'good' : 'warn'}
               info="Federated accuracy minus the average accuracy of hospitals training alone."
             />
           </div>
 
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
-            <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-              <h2 className="mb-2 text-sm font-semibold text-slate-700">Collaboration network</h2>
+            <section className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm">
+              <h3 className="mb-2 text-sm font-semibold text-slate-800">Collaboration network</h3>
               <Network hospitals={hospitals} />
               <div className="mt-2 flex gap-4 text-xs text-slate-600">
                 <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-teal-600" />Active</span>
@@ -98,8 +107,8 @@ export default function Dashboard() {
               </div>
             </section>
 
-            <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-              <h2 className="mb-2 text-sm font-semibold text-slate-700">Accuracy by training round (%)</h2>
+            <section className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm">
+              <h3 className="mb-2 text-sm font-semibold text-slate-800">Accuracy by training round (%)</h3>
               <div className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={chartData} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
@@ -117,10 +126,10 @@ export default function Dashboard() {
             </section>
           </div>
 
-          <h2 className="mb-2 mt-6 text-sm font-semibold text-slate-700">Participating hospitals</h2>
+          <h3 className="mb-2 mt-6 text-sm font-semibold text-slate-800">Participating hospitals</h3>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {hospitals.map((h) => (
-              <div key={h.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div key={h.id} className="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm">
                 <div className="flex items-center justify-between">
                   <div className="font-medium">{h.name}</div>
                   <span className="rounded-full bg-teal-50 px-2 py-0.5 text-xs text-teal-800">{h.status}</span>
