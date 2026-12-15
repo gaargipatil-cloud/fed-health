@@ -1,9 +1,8 @@
-import StatusStrip from './StatusStrip'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import {
-  LayoutDashboard, Building2, SlidersHorizontal, TrendingUp, ShieldCheck, Crosshair,
-  Lock, ShieldAlert, Gauge, GitCompare, Stethoscope, Info, Play,
+  LayoutDashboard, Building2, Database, SlidersHorizontal, TrendingUp, ShieldCheck,
+  Crosshair, Lock, ShieldAlert, Gauge, GitCompare, Stethoscope, Info, Play,
 } from 'lucide-react'
 import { MODE } from '../api/client'
 import GuidedTour from './GuidedTour'
@@ -11,6 +10,7 @@ import GuidedTour from './GuidedTour'
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/hospitals', label: 'Hospitals', icon: Building2 },
+  { to: '/locality', label: 'Data locality', icon: Database },
   { to: '/training', label: 'Training', icon: SlidersHorizontal },
   { to: '/results', label: 'Results', icon: TrendingUp },
   { to: '/privacy', label: 'Privacy', icon: ShieldCheck },
@@ -59,15 +59,18 @@ export default function Layout() {
               </NavLink>
             ))}
           </nav>
-          <div className={`mt-6 rounded-lg px-3 py-2 text-xs ${USE_MOCK ? 'bg-amber-100 text-amber-900' : 'bg-teal-100 text-teal-900'}`}>
-            {USE_MOCK ? 'Demo data (simulated, not real results)' : 'Connected to live backend'}
+          <div
+            className={`mt-6 rounded-lg px-3 py-2 text-xs ${
+              MODE === 'live' ? 'bg-teal-100 text-teal-900' : 'bg-amber-100 text-amber-900'
+            }`}
+          >
+            {MODE === 'mock' && 'Demo data (simulated, not real results)'}
+            {MODE === 'hybrid' && 'Mixed: measured where the backend provides it, simulated elsewhere. Check the badge on each page.'}
+            {MODE === 'live' && 'Connected to live backend'}
           </div>
-          <StatusStrip />
         </aside>
         <main className="flex-1 p-6">
-          <ErrorBoundary>
-  <Outlet />
-</ErrorBoundary>
+          <Outlet />
         </main>
       </div>
       <GuidedTour open={tour} onClose={() => setTour(false)} />

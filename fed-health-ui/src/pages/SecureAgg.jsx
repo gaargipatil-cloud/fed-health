@@ -1,3 +1,4 @@
+import SourceBadge from '../components/SourceBadge'
 import { useEffect, useState } from 'react'
 import { getSecureAggDemo } from '../api/client'
 import Panel from '../components/Panel'

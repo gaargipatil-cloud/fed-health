@@ -1,3 +1,4 @@
+import SourceBadge from '../components/SourceBadge'
 import Panel from '../components/Panel'
 
 // Edit these lists after you confirm the details with the backend team, so they match the real system.

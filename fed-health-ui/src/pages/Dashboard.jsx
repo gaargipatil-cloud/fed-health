@@ -1,11 +1,12 @@
-import DiseaseTabs from '../components/DiseaseTabs'
 import { useEffect, useState } from 'react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 import { getDiseases, getHospitals, getLatestRun } from '../api/client'
 import StatCard from '../components/StatCard'
+import Network from '../components/Network'
+import DiseaseTabs from '../components/DiseaseTabs'
+import SourceBadge from '../components/SourceBadge'
 
 const pct = (x) => Math.round(x * 1000) / 10
-import Network from '../components/Network'
 
 export default function Dashboard() {
   const [diseases, setDiseases] = useState([])
@@ -50,7 +51,9 @@ export default function Dashboard() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Network overview <SourceBadge source={run?._source} /></h1>
+      <h1 className="text-2xl font-semibold">
+        Network overview <SourceBadge source={run?._source} />
+      </h1>
       <p className="mt-1 text-sm text-slate-600">
         Simulated hospitals train on their own data and share only model updates, never patient records.
       </p>
@@ -69,12 +72,18 @@ export default function Dashboard() {
           <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <StatCard label="Hospitals" value={hospitals.length} hint="Simulated institutions" />
             <StatCard label="Rounds" value={`${run.round} / ${run.total_rounds}`} hint={run.status} />
-            <StatCard label="Federated accuracy" value={`${pct(last.global_accuracy)}%`} tone="good" />
+            <StatCard
+              label="Federated accuracy"
+              value={`${pct(last.global_accuracy)}%`}
+              tone="good"
+              info="Share of correct predictions on held-out test data that no hospital trained on."
+            />
             <StatCard
               label="Gain over local-only"
-              value={`+${(pct(last.global_accuracy) - pct(run.baselines.local_avg)).toFixed(1)} pts`}
+              value={`${pct(last.global_accuracy) >= pct(run.baselines.local_avg) ? '+' : ''}${(pct(last.global_accuracy) - pct(run.baselines.local_avg)).toFixed(1)} pts`}
               hint={`Local average ${pct(run.baselines.local_avg)}%`}
-              tone="good"
+              tone={last.global_accuracy >= run.baselines.local_avg ? 'good' : 'warn'}
+              info="Federated accuracy minus the average accuracy of hospitals training alone."
             />
           </div>
 

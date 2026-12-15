@@ -1,3 +1,4 @@
+import SourceBadge from '../components/SourceBadge'
 import EventLog from '../components/EventLog'
 import { useEffect, useRef, useState } from 'react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ReferenceLine } from 'recharts'

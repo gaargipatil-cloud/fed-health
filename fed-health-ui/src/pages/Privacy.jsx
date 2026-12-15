@@ -1,3 +1,4 @@
+import SourceBadge from '../components/SourceBadge'
 import { useEffect, useState } from 'react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ReferenceLine } from 'recharts'
 import { getPrivacyReport } from '../api/client'

@@ -1,3 +1,4 @@
+import SourceBadge from '../components/SourceBadge'
 import { useEffect, useState } from 'react'
 import { predict } from '../api/client'
 import useDiseases from '../hooks/useDiseases'
