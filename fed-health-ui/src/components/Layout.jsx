@@ -5,8 +5,10 @@ import {
   Crosshair, Lock, ShieldAlert, Gauge, GitCompare, Stethoscope, Info, Play, Menu, X, Network,
 } from 'lucide-react'
 import { MODE } from '../api/client'
+import { getTheme, applyTheme, saveTheme } from '../utils/theme'
 import GuidedTour from './GuidedTour'
 import ErrorBoundary from './ErrorBoundary'
+import ThemeToggle from './ThemeToggle'
 
 const NAV = [
   { group: 'Overview', items: [
@@ -32,7 +34,7 @@ const NAV = [
   ] },
 ]
 
-function SidebarContent({ onNavigate, onTour }) {
+function SidebarContent({ onNavigate, onTour, theme, onToggleTheme }) {
   return (
     <div className="flex h-full flex-col">
       <div className="mb-5 flex items-center gap-3">
@@ -80,8 +82,10 @@ function SidebarContent({ onNavigate, onTour }) {
         ))}
       </nav>
 
+      <ThemeToggle theme={theme} onToggle={onToggleTheme} className="mt-3 text-slate-300 hover:bg-white/5 hover:text-white" />
+
       <div
-        className={`mt-4 rounded-xl px-3 py-2 text-[11px] leading-snug ${
+        className={`mt-2 rounded-xl px-3 py-2 text-[11px] leading-snug ${
           MODE === 'live' ? 'bg-teal-400/15 text-teal-200' : 'bg-amber-400/15 text-amber-200'
         }`}
       >
@@ -96,7 +100,15 @@ function SidebarContent({ onNavigate, onTour }) {
 export default function Layout() {
   const [tour, setTour] = useState(false)
   const [open, setOpen] = useState(false)
+  const [theme, setTheme] = useState(getTheme())
   const location = useLocation()
+
+  function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    applyTheme(next)
+    saveTheme(next)
+    setTheme(next)
+  }
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -107,7 +119,7 @@ export default function Layout() {
       <div className="flex flex-1">
         <aside className="hidden w-64 shrink-0 bg-gradient-to-b from-ink-900 to-ink-800 p-4 lg:block">
           <div className="sticky top-4 h-[calc(100vh-3rem)]">
-            <SidebarContent onNavigate={() => {}} onTour={() => setTour(true)} />
+            <SidebarContent onNavigate={() => {}} onTour={() => setTour(true)} theme={theme} onToggleTheme={toggleTheme} />
           </div>
         </aside>
 
@@ -118,7 +130,12 @@ export default function Layout() {
               <button onClick={() => setOpen(false)} aria-label="Close menu" className="absolute right-3 top-3 text-slate-300">
                 <X size={18} />
               </button>
-              <SidebarContent onNavigate={() => setOpen(false)} onTour={() => { setOpen(false); setTour(true) }} />
+              <SidebarContent
+                onNavigate={() => setOpen(false)}
+                onTour={() => { setOpen(false); setTour(true) }}
+                theme={theme}
+                onToggleTheme={toggleTheme}
+              />
             </aside>
           </div>
         )}

@@ -6,6 +6,7 @@ import Network from '../components/Network'
 import DiseaseTabs from '../components/DiseaseTabs'
 import SourceBadge from '../components/SourceBadge'
 import Hero from '../components/Hero'
+import ShieldPanel from '../components/ShieldPanel'
 
 const pct = (x) => Math.round(x * 1000) / 10
 
@@ -94,6 +95,10 @@ export default function Dashboard() {
               tone={gain >= 0 ? 'good' : 'warn'}
               info="Federated accuracy minus the average accuracy of hospitals training alone."
             />
+          </div>
+
+          <div className="mt-4">
+            <ShieldPanel disease={disease} />
           </div>
 
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
