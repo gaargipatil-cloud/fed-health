@@ -8,3 +8,7 @@ __pycache__/
 # Model checkpoints
 *.pth
 *.pt
+
+# Frontend dependencies and build output
+node_modules/
+dist/
