@@ -1,0 +1,11 @@
+﻿torch
+numpy
+pandas
+scikit-learn
+flwr
+opacus
+fastapi
+uvicorn[standard]
+streamlit
+plotly
+matplotlib

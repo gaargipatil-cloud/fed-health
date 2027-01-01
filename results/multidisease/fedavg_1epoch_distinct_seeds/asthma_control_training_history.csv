@@ -1,0 +1,11 @@
+disease,round,average_training_loss
+asthma_control,1,0.7031090478386198
+asthma_control,2,0.7019532284566334
+asthma_control,3,0.7008139570270265
+asthma_control,4,0.699847372514861
+asthma_control,5,0.6985964388506753
+asthma_control,6,0.6978708854743413
+asthma_control,7,0.6967735935960497
+asthma_control,8,0.6957356043372835
+asthma_control,9,0.6943051148312432
+asthma_control,10,0.6931723511219025
