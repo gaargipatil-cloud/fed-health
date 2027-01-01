@@ -1,0 +1,27 @@
+dataset,column_name,data_type,valid_values_or_range,units_or_coding,role,description
+ALL,patient_id,string,C/D/H/A + 0001-1000,None,Identifier (EXCLUDE from model inputs),Unique synthetic row identifier; never feed into ML models.
+ALL,hospital_id,categorical,Hospital_A to Hospital_D,None,Partition Metadata,Non-IID hospital assignment (250 records per hospital).
+ALL,split,categorical,train / val / test,None,Split Metadata,Stratified 70/15/15 split within each hospital; zero patient overlap.
+ALL,age_years,integer,6-85 (disease-dependent),years,Feature,Synthetic patient age in completed years.
+ALL,sex,categorical,"F, M",None,Feature,Synthetic biological sex label.
+ALL,family_history,binary int,"0, 1","0=No, 1=Yes",Feature,Indicates simulated family history presence.
+ALL,activity_level,categorical,"Low, Medium, High",None,Feature,Simulated physical activity level.
+ALL,target,binary int,"0, 1","0=Lower risk/burden, 1=Elevated risk/burden",Target,Generated from a hidden random risk propensity + correlated features + noise (seed=20261214). Not a clinical diagnosis.
+cancer_risk,tobacco_exposure,binary int,"0, 1","0=No, 1=Yes",Feature,Simulated tobacco exposure indicator.
+cancer_risk,screening_status,categorical,"Up-to-date, Overdue, Not-recorded",None,Feature,Synthetic cancer screening status.
+cancer_risk,weight_change,binary int,"0, 1","0=Absent, 1=Present",Feature,Simulated unintentional weight change indicator (non-diagnostic).
+cancer_risk,fatigue,binary int,"0, 1","0=Absent, 1=Present",Feature,Simulated fatigue indicator (non-diagnostic).
+diabetes_risk,glucose_mg_dl,integer,65-186,mg/dL,Feature,Simulated blood glucose concentration.
+diabetes_risk,hba1c_pct,float,4.0-9.0+,%,Feature,Simulated glycated hemoglobin percentage.
+diabetes_risk,bmi_kg_m2,float,15.0-45.0+,kg/m²,Feature,Simulated body mass index.
+diabetes_risk,systolic_bp_mmhg,integer,85-180+,mmHg,Feature,Simulated systolic blood pressure.
+cardiovascular_risk,systolic_bp_mmhg,integer,85-170,mmHg,Feature,"Simulated systolic blood pressure (models cardiovascular risk, NOT heart attack)."
+cardiovascular_risk,cholesterol_mg_dl,integer,120-300+,mg/dL,Feature,Simulated total cholesterol level.
+cardiovascular_risk,hdl_mg_dl,integer,25-100+,mg/dL,Feature,Simulated HDL cholesterol level.
+cardiovascular_risk,smoking,binary int,"0, 1","0=No, 1=Yes",Feature,Simulated smoking status.
+cardiovascular_risk,diabetes_history,binary int,"0, 1","0=No, 1=Yes",Feature,Simulated history of diabetes.
+asthma_control,peak_flow_l_min,integer,123-650,L/min,Feature,Simulated peak expiratory flow rate.
+asthma_control,night_symptoms_per_week,integer,0-7,nights/week,Feature,Simulated count of nights per week with symptoms.
+asthma_control,trigger_exposure,categorical,"Low, Moderate, High",None,Feature,Simulated environmental trigger exposure level.
+asthma_control,wheeze,binary int,"0, 1","0=Absent, 1=Present",Feature,Simulated wheeze symptom indicator.
+asthma_control,breathlessness,binary int,"0, 1","0=Absent, 1=Present",Feature,Simulated breathlessness symptom indicator.

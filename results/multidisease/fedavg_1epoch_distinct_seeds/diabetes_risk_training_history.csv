@@ -1,0 +1,11 @@
+disease,round,average_training_loss
+diabetes_risk,1,0.6806250792741776
+diabetes_risk,2,0.6719381374972208
+diabetes_risk,3,0.6633272960356303
+diabetes_risk,4,0.6556657180615834
+diabetes_risk,5,0.648382939015116
+diabetes_risk,6,0.6400081444638116
+diabetes_risk,7,0.6323565118653434
+diabetes_risk,8,0.6249799332448415
+diabetes_risk,9,0.6175941574573517
+diabetes_risk,10,0.6101822175298418
